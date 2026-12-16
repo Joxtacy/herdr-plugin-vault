@@ -177,8 +177,10 @@ here_root() {
 	dir=$(herdr pane list 2>/dev/null | jq -r --arg self "${HERDR_PANE_ID:-}" '
 		[.result.panes[]? | select(.focused and .pane_id != $self)][0]
 		| .foreground_cwd // .cwd // empty' 2>/dev/null) || true
-	# A popup that reports itself as the focused pane would point at the plugin dir.
-	[ -n "$dir" ] && [ -d "$dir" ] && [ "$dir" != "${SELF%/*}" ] || return 0
+	# A popup is not a pane (herdr gives it no HERDR_PANE_ID and leaves it out of
+	# pane list), so the focused pane here is the one vault was opened from, even when
+	# that pane sits in the plugin's own folder.
+	[ -n "$dir" ] && [ -d "$dir" ] || return 0
 	git -C "$dir" rev-parse --show-toplevel 2>/dev/null || printf '%s\n' "$dir"
 }
 

@@ -233,6 +233,12 @@ grep -q -- '^--bind=start:unbind(change,ctrl-r)$' "$tmp/fzf.args" || fail "picke
 grep -q -- '^--bind=ctrl-t:.*disable-search.*reload:.* --refresh .* {q}$' "$tmp/fzf.args" || fail "ctrl-t not bound to text search: $(cat "$tmp/fzf.args")"
 [ -z "$(ls "$tmp/tmpdir")" ] || fail "picker left its state behind: $(ls "$tmp/tmpdir")"
 
+# Opened from a pane inside the plugin's own folder (where a linked dev copy lives):
+# that pane is still the project ctrl-p narrows to.
+STUB_FOCUSED="$PWD" stubbed ./vault.sh </dev/null >/dev/null 2>&1 || fail "picker failed from the plugin's folder"
+[ "$(cat "$tmp/here" 2>/dev/null)" = "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" ] ||
+	fail "ctrl-p dropped when opened from the plugin's folder: $(cat "$tmp/here" 2>/dev/null)"
+
 # With no focused pane, the project keys are left out rather than bound to nothing.
 STUB_FOCUSED="" stubbed ./vault.sh </dev/null >/dev/null 2>&1 || fail "picker failed with no focused pane"
 ! grep -q 'ctrl-p' "$tmp/fzf.args" || fail "ctrl-p bound with no focused pane"

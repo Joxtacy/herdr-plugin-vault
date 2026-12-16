@@ -47,10 +47,18 @@ Reload with `herdr server reload-config`.
 `prefix+alt+v` opens the popup. Type to filter on project, title or branch; the right
 pane previews the conversation.
 
+Press `ctrl-t` to search what was said in the sessions instead: every message you and
+Claude wrote, not just the title. Each word you type must appear somewhere in the
+session (case ignored, in any order), and the preview shows the matching lines first.
+Tool calls and their output (files Claude read, command output) are not searched.
+`ctrl-r` goes back to searching titles.
+
 | Key      | Action                                                              |
 | -------- | ------------------------------------------------------------------- |
 | `enter`  | Resume the session in a new tab                                     |
 | `ctrl-f` | Fork it: a new session that starts from the old one's history       |
+| `ctrl-t` | Search the text of the messages                                     |
+| `ctrl-r` | Search titles again                                                 |
 | `ctrl-p` | Show only sessions from the project you opened vault from           |
 | `ctrl-a` | Show all projects again                                             |
 
@@ -72,6 +80,9 @@ actually up. If the launch fails, the command is left on the prompt for you to r
 
 `CLAUDE_PROJECTS_DIR` overrides the transcript directory (default `~/.claude/projects`).
 
+The message search keeps an index in `$XDG_CACHE_HOME/herdr-vault` (default
+`~/.cache/herdr-vault`). It is safe to delete; it is rebuilt on the next search.
+
 Popup size lives in `herdr-plugin.toml`.
 
 ## Notes
@@ -79,6 +90,12 @@ Popup size lives in `herdr-plugin.toml`.
 The listing reads only the first few records of each transcript and scans in parallel,
 in newest-first chunks, so the first rows appear almost at once and about 120 sessions
 finish in a second or two. Subagent transcripts (`*/subagents/*.jsonl`) are excluded.
+
+Message search brings its index up to date on the first search in each picker,
+re-reading only sessions that changed since the last time. Building it from scratch
+takes a few seconds for about 500 sessions; after that each keystroke takes a little
+over a tenth of a second. The index holds only the messages (twice: as written, and
+lowercased for searching), about 2–3% of the transcripts' size.
 
 The branch is the one Claude recorded when the session started. Repos where git sits on
 a detached `HEAD` (Jujutsu, for example) show no branch.
